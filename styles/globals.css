@@ -135,3 +135,8 @@ main {
   text-align: center;
   color: var(--muted);
 }
+.form-hint {
+  margin: -0.5rem 0 1rem;
+  font-size: 0.9em;
+  color: var(--muted);
+}

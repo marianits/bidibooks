@@ -9,13 +9,13 @@ export const isPasswordHash = (value) => BCRYPT_HASH.test(value || '');
 const userSchema = new Schema({
   username: {
     type: String,
-    required: true,
+    required: [true, 'El nombre de usuario es obligatorio'],
     trim: true,
     unique: true
   },
   email: {
     type: String,
-    required: true,
+    required: [true, 'El email es obligatorio'],
     trim: true,
     unique: true,
     validate: {
@@ -27,7 +27,7 @@ const userSchema = new Schema({
   },
   password: {
     type: String,
-    required: true,
+    required: [true, 'La contraseña es obligatoria'],
     trim: true,
     // Never returned by queries unless explicitly requested with .select('+password').
     select: false,

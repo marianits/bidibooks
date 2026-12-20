@@ -30,7 +30,7 @@ export default function Books() {
           <Table.Row>
             <Table.HeaderCell>ID</Table.HeaderCell>
             <Table.HeaderCell>Titulo</Table.HeaderCell>
-            <Table.HeaderCell>URL</Table.HeaderCell>
+            <Table.HeaderCell>Vista previa</Table.HeaderCell>
             <Table.HeaderCell>Opciones</Table.HeaderCell>
           </Table.Row>
         </Table.Header>
@@ -41,8 +41,8 @@ export default function Books() {
               <Table.Cell>{book._id}</Table.Cell>
               <Table.Cell>{book.nombre}</Table.Cell>
               <Table.Cell>
-                <Link href={`/admin/books/${book._id}`}>
-                  enlace
+                <Link href={`/books/${book._id}`}>
+                  Leer
                 </Link>
               </Table.Cell>
               <Table.Cell width={3}>

@@ -9,7 +9,9 @@ const bookSchema = new Schema({
   fileURL: {
     type: String,
     required: [true, 'fileURL is required'],
-    trim: true
+    trim: true,
+    // The ePub link is only for buyers: queries must ask for it with .select('+fileURL').
+    select: false
   },
   descripcion: {
     type: String,

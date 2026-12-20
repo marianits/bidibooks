@@ -3,9 +3,9 @@ import Compra from 'models/Compra';
 import User from 'models/User';
 import Book from 'models/Book';
 
-dbConnect();
 
 export default async function handler(req, res) {
+  await dbConnect();
 
   const { method, body } = req;
 

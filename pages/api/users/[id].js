@@ -1,9 +1,9 @@
 import { dbConnect } from 'utils/mongoose';
 import User from 'models/User';
 
-dbConnect();
 
 export default async function handler (req, res) {
+  await dbConnect();
   const { method, body, query: { id }} = req;
   switch (method) {
     case 'GET':

@@ -5,7 +5,6 @@ import fs from "fs";
 import uploadHandler from 'utils/backblaze';
 import Stripe from 'stripe';
 
-dbConnect()
 
 export const config = {
   api: {
@@ -22,6 +21,7 @@ const uploadImage = async (file, title) => {
 }
 
 export default async function handler(req, res) {
+  await dbConnect();
 
   const { method } = req;
 

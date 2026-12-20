@@ -2,9 +2,9 @@ import { dbConnect } from 'utils/mongoose';
 import Book from 'models/Book';
 import Compra from 'models/Compra';
 
-dbConnect();
 
 export default async function handler(req, res) {
+  await dbConnect();
   const { userId = '' } = req.body;
   try {
     const compras = await Compra.find({ usuarioId: userId });

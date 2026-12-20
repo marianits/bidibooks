@@ -1,9 +1,9 @@
 import { dbConnect } from 'utils/mongoose';
 import User from 'models/User';
 
-dbConnect();
 
 export default async function handler(req, res) {
+  await dbConnect();
   const { selector } = req.body;
   try {
     const usuario = await User.findOne({ email: selector });

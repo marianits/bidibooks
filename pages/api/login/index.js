@@ -1,9 +1,9 @@
 import { dbConnect } from '../../../utils/mongoose';
 import User from '../../../models/User';
 
-dbConnect();
 
 export default async function loginHandler (req, res) {
+  await dbConnect();
 
   const { email, password } = req.body;
 

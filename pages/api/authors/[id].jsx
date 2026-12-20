@@ -1,9 +1,9 @@
 import { dbConnect } from 'utils/mongoose';
 import Author from 'models/Author';
 
-dbConnect();
 
 export default async function handler(req, res) {
+  await dbConnect();
 
   const { method, body, query : { id } } = req
 

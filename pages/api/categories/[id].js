@@ -1,9 +1,9 @@
 import { dbConnect } from 'utils/mongoose';
 import Category from 'models/Category';
 
-dbConnect();
 
 export default async function handler(req, res) {
+  await dbConnect();
 
   const { method, body, query : { id } } = req
 

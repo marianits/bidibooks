@@ -8,9 +8,9 @@ export default function CatogoryForm({ refetch, category, mode, id }) {
 
   const mutation = useMutation(newCategory => {
     if(mode !== 'update'){
-      return Axios.post('http://localhost:3000/api/categories', newCategory)
+      return Axios.post('/api/categories', newCategory)
     }else {
-      return Axios.put(`http://localhost:3000/api/categories/${id}`, newCategory)
+      return Axios.put(`/api/categories/${id}`, newCategory)
     }
   }, {
   onSuccess: async () => {

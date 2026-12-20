@@ -1,6 +1,7 @@
 import BookRow from "components/BookRow";
 import CentralHeader from 'components/CentralHeader';
 import { useRouter } from "next/router";
+import { searchBooks } from 'lib/data';
 
 export default function Busquedas({ books }) {
   const router = useRouter();
@@ -39,13 +40,8 @@ export default function Busquedas({ books }) {
   )
 }
 
-export const getServerSideProps = async (ctx) => {
-  const { query: { selector }} = ctx;
-  const res = await fetch(`http://localhost:3000/api/books/searchBooks?selector=${selector}`);
-  const books = await res.json();
-  return {
-    props: {
-      books
-    }
-  }
+export const getServerSideProps = async ({ query }) => {
+  const selector = typeof query.selector === 'string' ? query.selector : '';
+  const books = await searchBooks(selector);
+  return { props: { books, selector } };
 };

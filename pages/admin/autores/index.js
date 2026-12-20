@@ -8,7 +8,7 @@ import ConfirmDelete from '../generos/confirmDelete';
 export default function Authors() {
 
   const { isLoading, data: authors, refetch } = useQuery('authors', () => {
-    return Axios.get('http://localhost:3000/api/authors').then((res) => res.data);
+    return Axios.get('/api/authors').then((res) => res.data);
   });
     
   if (isLoading) {

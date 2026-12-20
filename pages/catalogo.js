@@ -2,6 +2,7 @@ import { Container, Grid, Header, Segment } from 'semantic-ui-react';
 import BookGrid from 'components/BookGrid';
 import GiftItem from 'components/GiftItem';
 import Image from 'next/image';
+import { getBooksByCategory } from 'lib/data';
 
 export default function Catalog({ books }) {
   const genres = Object.keys(books);
@@ -75,12 +76,7 @@ export default function Catalog({ books }) {
   )
 }
 
-export const getServerSideProps = async (ctx) => {
-  const res = await fetch('http://localhost:3000/api/books/getByCategory');
-  const books = await res.json()
-  return {
-    props: {
-      books
-    }
-  }
+export const getServerSideProps = async () => {
+  const books = await getBooksByCategory();
+  return { props: { books } };
 };

@@ -5,7 +5,7 @@ import { publish } from '../../../lib/events';
 
 export default function DeleteConfirmation({ refetch, id }) {
   const mutation = useMutation(id => {
-    return Axios.delete(`http://localhost:3000/api/categories/${id}`);
+    return Axios.delete(`/api/categories/${id}`);
   }, {
     onSuccess: async () => {
       refetch();

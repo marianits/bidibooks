@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { Button, Icon } from 'semantic-ui-react';
 import { ReactReader } from "react-reader";
+import { getBook } from 'lib/data';
 
 export default function Book({ book: { fileURL } }){
   const [location, setLocation] = useState(null);
@@ -76,13 +77,8 @@ export default function Book({ book: { fileURL } }){
   )
 }
 
-export const getServerSideProps = async (ctx) => {
-  const { id } = ctx.query 
-  const res = await fetch(`http://localhost:3000/api/books/${id}`);
-  const book = await res.json();
-  return {
-    props: {
-      book
-    }
-  }
+export const getServerSideProps = async ({ query }) => {
+  const book = await getBook(query.id);
+  if (!book) return { notFound: true };
+  return { props: { book } };
 };

@@ -8,7 +8,7 @@ import ConfirmDelete from './confirmDelete';
 export default function Categories (){
 
   const { isLoading, data: categories, refetch } = useQuery('categories', () => {
-    return Axios.get('http://localhost:3000/api/categories').then((res) => res.data);
+    return Axios.get('/api/categories').then((res) => res.data);
   });
 
   if (isLoading) {

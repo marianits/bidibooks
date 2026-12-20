@@ -1,9 +1,10 @@
 import { Segment } from 'semantic-ui-react';
-import { getSession } from 'next-auth/react';
 import { useRouter } from "next/router";
 import BookRow from 'components/BookRow';
 import CentralHeader from 'components/CentralHeader';
 import NoBooks from 'components/noBooks';
+import { getUserBooks } from 'lib/data';
+import { requirePageAuth } from 'lib/auth';
 
 export default function MiLibreria({ books }) {
   const router = useRouter();
@@ -45,21 +46,8 @@ export default function MiLibreria({ books }) {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const session = await getSession(ctx);
-  const userId = session?.user?.userId;
-  const res = await fetch('http://localhost:3000/api/compras/getByUser', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      "userId": userId
-    })
-  });
-  const books = await res.json();
-  return {
-    props: {
-      books
-    }
-  }
+  const { session, redirect } = await requirePageAuth(ctx);
+  if (redirect) return { redirect };
+  const books = await getUserBooks(session.user.userId);
+  return { props: { books } };
 };

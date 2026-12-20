@@ -1,7 +1,8 @@
 import { useEffect, useState, useRef } from 'react';
 import { Button, Icon } from 'semantic-ui-react';
 import { ReactReader } from "react-reader";
-import { getSession } from 'next-auth/react';
+import { getBook, getPurchase } from 'lib/data';
+import { getSession } from 'lib/auth';
 
 export default function Book({ book: { fileURL }, compra }){
   const [location, setLocation] = useState(compra?.location);
@@ -47,7 +48,7 @@ export default function Book({ book: { fileURL }, compra }){
   const locationChanged = (epubcifi) => {
     // epubcifi is a internal string used by epubjs to point to a location in an epub. It looks like this: epubcfi(/6/6[titlepage]!/4/2/12[pgepubid00003]/3:0)
     setLocation(epubcifi);
-    fetch(`http://localhost:3000/api/compras/${compra._id}`, {
+    fetch(`/api/compras/${compra._id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -84,25 +85,14 @@ export default function Book({ book: { fileURL }, compra }){
 }
 
 export const getServerSideProps = async (ctx) => {
-  const { id } = ctx.query;
-  const session = await getSession(ctx);
-  const res = await fetch(`http://localhost:3000/api/books/${id}`);
-  const book = await res.json();
-  const com = await fetch('http://localhost:3000/api/compras/getByBookUser', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      userId: session?.user?.userId || '123',
-      bookId: book._id
-    })
-  });
-  const compra = await com.json();
+  const book = await getBook(ctx.query.id);
+  if (!book) return { notFound: true };
+  const session = await getSession(ctx.req, ctx.res);
+  const compra = await getPurchase(session?.user?.userId, book._id);
   return {
     props: {
       book,
       compra
     }
-  }
+  };
 };

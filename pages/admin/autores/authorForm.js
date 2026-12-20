@@ -8,9 +8,9 @@ export default function AuthorForm({ refetch, author, mode, id }) {
 
   const mutation = useMutation(newAuthor => {
     if(mode !== 'update'){
-      return Axios.post('http://localhost:3000/api/authors', newAuthor)
+      return Axios.post('/api/authors', newAuthor)
     } else {
-      return Axios.put(`http://localhost:3000/api/authors/${id}`, newAuthor)
+      return Axios.put(`/api/authors/${id}`, newAuthor)
     }
   }, {
   onSuccess: async () => {

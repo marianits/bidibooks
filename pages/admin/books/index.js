@@ -5,7 +5,7 @@ import { Button, Dropdown, Grid, Header, Loader, Table } from 'semantic-ui-react
 
 export default function Books() {
   const { isLoading, data: books, refetch } = useQuery('books', () => {
-    return Axios.get('http://localhost:3000/api/books').then((res) => res.data);
+    return Axios.get('/api/books').then((res) => res.data);
   });
 
   if (isLoading) {

@@ -10,6 +10,7 @@ import {
   Form,
   TextArea 
 } from 'semantic-ui-react';
+import { getAuthors } from 'lib/data';
 
 const categoriass = [
   {
@@ -79,7 +80,7 @@ export default function NewBook({ autores }) {
 
     try {
       setLoading(true);
-      await fetch('http://localhost:3000/api/books', {
+      await fetch('/api/books', {
         method: 'POST',
         body: formData
       });
@@ -205,22 +206,14 @@ export default function NewBook({ autores }) {
 }
 
 
-export const getServerSideProps = async (ctx) => {
-  const res = await fetch('http://localhost:3000/api/authors');
-  const response = await res.json();
-  const autores = response.map(autor => {
-    return {
-      text: `${autor.apellidos}, ${autor.nombre}`,
-      key: autor._id,
-      value: {
-        id: autor._id,
-        name: `${autor.nombre} ${autor.apellidos}`
-      }      
+export const getServerSideProps = async () => {
+  const autores = (await getAuthors()).map(autor => ({
+    text: `${autor.apellidos}, ${autor.nombre}`,
+    key: autor._id,
+    value: {
+      id: autor._id,
+      name: `${autor.nombre} ${autor.apellidos}`
     }
-  });
-  return {
-    props: {
-      autores
-    }
-  }
+  }));
+  return { props: { autores } };
 };

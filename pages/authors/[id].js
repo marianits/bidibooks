@@ -2,6 +2,7 @@ import { Grid } from 'semantic-ui-react';
 import InfoImage from 'components/InfoImage';
 import InfoHeader from 'components/InfoHeader';
 import Link from 'next/link';
+import { getAuthor } from 'lib/data';
 
 export default function BookInformation ({ author }) {
   return(
@@ -43,13 +44,8 @@ export default function BookInformation ({ author }) {
   )
 }
 
-export const getServerSideProps = async (ctx) => {
-  const { query: { id } } = ctx;
-  const res = await fetch(`http://localhost:3000/api/authors/${id}`);
-  const author = await res.json();
-  return {
-    props: {
-      author,
-    }
-  }
+export const getServerSideProps = async ({ query }) => {
+  const author = await getAuthor(query.id);
+  if (!author) return { notFound: true };
+  return { props: { author } };
 };

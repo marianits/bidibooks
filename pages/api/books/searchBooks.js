@@ -1,11 +1,15 @@
-import { dbConnect } from 'utils/mongoose';
-import Book from 'models/Book';
-
+import { searchBooks } from 'lib/data';
 
 export default async function handler(req, res) {
-  await dbConnect();
-  const { selector = '' } = req.query;
-  const testSelector = { nombre: { $regex: new RegExp(selector), $options: 'i' } };
-  const books = await Book.find(testSelector);
-  res.status(200).json(books);
-};
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ error: 'Método no permitido' });
+  }
+  try {
+    const selector = typeof req.query.selector === 'string' ? req.query.selector : '';
+    return res.status(200).json(await searchBooks(selector));
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: 'No se pudo completar la búsqueda' });
+  }
+}

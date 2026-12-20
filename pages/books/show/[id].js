@@ -5,10 +5,11 @@ import {
   Label
 } from 'semantic-ui-react';
 import { checkout } from 'lib/checkout';
-import { getSession } from 'next-auth/react';
 import InfoImage from 'components/InfoImage';
 import InfoHeader from 'components/InfoHeader';
 import Link from 'next/link';
+import { getBook } from 'lib/data';
+import { getSession } from 'lib/auth';
 
 export default function BookInformation ({ book, userId }) {
   const handlePayment = event => {
@@ -72,14 +73,13 @@ export default function BookInformation ({ book, userId }) {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const session = await getSession(ctx);
-  const { query: { id } } = ctx;
-  const res = await fetch(`http://localhost:3000/api/books/${id}`);
-  const book = await res.json();
+  const book = await getBook(ctx.query.id);
+  if (!book) return { notFound: true };
+  const session = await getSession(ctx.req, ctx.res);
   return {
     props: {
       book,
-      userId: session?.user?.userId || '123'
+      userId: session?.user?.userId || null
     }
-  }
+  };
 };

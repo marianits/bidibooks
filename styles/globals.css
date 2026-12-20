@@ -39,3 +39,16 @@ main {
   position: absolute;
   inset: 0;
 }
+
+/* Admin pages */
+.admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.admin-header .ui.header {
+  margin: 0;
+}

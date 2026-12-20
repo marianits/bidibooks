@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
 
+// Keep Mongoose 6's behaviour explicitly (and silence its deprecation warning).
+mongoose.set('strictQuery', true);
+
 // Reuse one connection across API calls. The cache lives on `global` so that
 // hot reloading in development does not open a new connection on every edit.
 const cached = global.mongooseConnection || (global.mongooseConnection = { promise: null });

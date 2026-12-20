@@ -56,7 +56,10 @@ export default function NewBook({ autores, generos }) {
     if (!file) return setError('Selecciona el archivo ePub del libro.');
 
     const formData = new FormData();
-    formData.append('autores', JSON.stringify(authors));
+    const selectedAuthors = autores
+      .filter((option) => authors.includes(option.value))
+      .map((option) => ({ id: option.value, name: option.name }));
+    formData.append('autores', JSON.stringify(selectedAuthors));
     formData.append('categorias', JSON.stringify(categorias));
     formData.append('file', file);
     if (imageFile) formData.append('imageFile', imageFile);
@@ -82,7 +85,7 @@ export default function NewBook({ autores, generos }) {
   };
 
   return (
-    <Grid stackable columns={2} style={{alignItems: 'center', paddingTop: '100px'}}>
+    <Grid stackable columns={2} style={{ alignItems: 'flex-start' }}>
       <Grid.Column width={4}>
         <div style={{
           height: '304px',
@@ -108,7 +111,7 @@ export default function NewBook({ autores, generos }) {
         </div>
       </Grid.Column>
 
-      <Grid.Column width={11} style={{marginLeft: '4rem'}}>
+      <Grid.Column width={12}>
         <Header
           as='h2'
           content='Detalles del libro'
@@ -192,10 +195,8 @@ export const getServerSideProps = async () => {
   const autores = (await getAuthors()).map(autor => ({
     text: `${autor.apellidos}, ${autor.nombre}`,
     key: autor._id,
-    value: {
-      id: autor._id,
-      name: `${autor.nombre} ${autor.apellidos}`
-    }
+    value: autor._id,
+    name: `${autor.nombre} ${autor.apellidos}`
   }));
   const generos = (await getCategories()).map(({ _id, nombre }) => ({ key: _id, text: nombre, value: nombre }));
   return { props: { autores, generos } };

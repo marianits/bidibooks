@@ -5,18 +5,15 @@ module.exports = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'static.wattpad.com',
-        port: ''
+        hostname: 'static.wattpad.com'
       },
       {
         protocol: 'https',
-        hostname: 'assets-global.website-files.com',
-        port: ''
+        hostname: 'assets-global.website-files.com'
       },
       {
         protocol: 'https',
-        hostname: 'static.cegal.es',
-        port: ''
+        hostname: 'static.cegal.es'
       }
     ],
   },

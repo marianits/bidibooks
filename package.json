@@ -2,6 +2,9 @@
   "name": "bidibooks_app",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -14,8 +17,6 @@
     "backblaze-b2": "1.7.0",
     "canvas-confetti": "^1.6.0",
     "epubjs": "^0.3.93",
-    "eslint": "8.28.0",
-    "eslint-config-next": "13.0.5",
     "formidable": "^1.2.2",
     "mongoose": "^6.7.5",
     "next": "13.0.5",
@@ -27,5 +28,9 @@
     "semantic-ui-css": "^2.5.0",
     "semantic-ui-react": "^2.1.4",
     "stripe": "^12.6.0"
+  },
+  "devDependencies": {
+    "eslint": "8.28.0",
+    "eslint-config-next": "13.0.5"
   }
 }

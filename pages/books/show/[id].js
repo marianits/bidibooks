@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { signIn } from 'next-auth/react';
 import { Button, Grid, Header, Label, Message } from 'semantic-ui-react';
 import { startCheckout } from 'lib/checkout';
-import InfoImage from 'components/InfoImage';
+import BookCover from 'components/BookCover';
 import InfoHeader from 'components/InfoHeader';
 import { bookGenres, getBook, getPurchase } from 'lib/data';
 import { getSession } from 'lib/auth';
@@ -27,7 +27,7 @@ export default function BookInformation({ book, isLoggedIn, owned }) {
   return (
     <Grid stackable columns={2}>
       <Grid.Column width={4}>
-        <InfoImage imageURL={book.imageURL} />
+        <BookCover book={book} className='book-cover--large' />
         <div className='bookActions' style={{ margin: '1.6rem auto 2.4rem auto', display: 'flex', flexDirection: 'column', maxWidth: '250px' }}>
           {owned ? (
             <Link href={`/books/${book._id}`}>
@@ -69,11 +69,7 @@ export default function BookInformation({ book, isLoggedIn, owned }) {
           ))}
 
           <div className='bookDetails'>
-            <span
-              style={{ font: '400 1.2rem/1.4375 "Proxima Nova",Montserrat,Arial,sans-serif', marginTop: '10px' }}
-            >
-              {book.descripcion}
-            </span>
+            <p className='long-text'>{book.descripcion}</p>
           </div>
           <Label.Group style={{ marginTop: '10px' }}>
             {book.categorias.map(c => (

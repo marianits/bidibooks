@@ -140,3 +140,136 @@ main {
   font-size: 0.9em;
   color: var(--muted);
 }
+
+/* Buttons in the store's accent color */
+.ui.button.btn-accent {
+  background: var(--accent);
+  color: #fff;
+}
+.ui.button.btn-accent:hover,
+.ui.button.btn-accent:focus {
+  background: var(--accent-dark);
+  color: #fff;
+}
+.ui.button.btn-accent-outline {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.ui.header.page-title {
+  margin-bottom: 2rem;
+}
+.long-text {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 70ch;
+}
+
+/* Covers */
+.book-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 0 6px 6px 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  background: #eee;
+}
+.book-cover--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  font-family: Georgia, serif;
+  font-size: 1.1rem;
+  color: #fff;
+  background: linear-gradient(160deg, #3d2a6b, var(--accent));
+}
+.book-cover--large {
+  max-width: 260px;
+}
+.info-image {
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 5 / 8;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+}
+.info-image--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eee;
+  color: #bbb;
+}
+
+/* Numbered book list (search, my library) */
+.book-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.book-row {
+  display: grid;
+  grid-template-columns: 120px 1fr 220px;
+  gap: 1.5rem;
+  align-items: start;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid #eee;
+}
+.book-row__cover {
+  position: relative;
+}
+.book-row__number {
+  position: absolute;
+  top: -12px;
+  left: -10px;
+  width: 38px;
+  height: 38px;
+  line-height: 32px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #131313;
+  color: #fff;
+  text-align: center;
+  font-family: Georgia, serif;
+}
+.ui.header.book-row__title,
+.book-row__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+.book-row__title a {
+  color: var(--accent);
+}
+.book-row__author {
+  color: var(--muted);
+}
+.book-row__description {
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.book-row__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: #f4f4f4;
+  border-radius: 8px;
+}
+@media (max-width: 767px) {
+  .book-row {
+    grid-template-columns: 90px 1fr;
+  }
+  .book-row__actions {
+    grid-column: 1 / -1;
+  }
+}

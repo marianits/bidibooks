@@ -1,48 +1,30 @@
-import { Segment } from 'semantic-ui-react';
-import { useRouter } from "next/router";
 import BookRow from 'components/BookRow';
 import CentralHeader from 'components/CentralHeader';
-import NoBooks from 'components/noBooks';
+import NoBooks from 'components/NoBooks';
 import { getUserBooks } from 'lib/data';
 import { requirePageAuth } from 'lib/auth';
 
 export default function MiLibreria({ books }) {
-  const router = useRouter();
-
-  const goToBook = async (bookId) => {
-    await router.push({ pathname: `/books/${bookId}` });
-  };
+  if (books.length === 0) return <NoBooks />;
 
   return (
     <>
-      {books.length > 0 ? (
-      <Segment basic>
-      <CentralHeader header='Mis Libros'/>
-      <div className='row' style={{display: 'flex', flexWrap: 'wrap', marginRight: '-15px', marginLeft: '-15px'}}>
-        {books.map(book => {
-          return(
-            <>
-              <ul style={{background: 'transparent', border: '0', paddingBottom: '15px', listStyleType: 'none', flex: '0 0 100%', maxWidth: '100%'}}>
-                <BookRow
-                  srcImage={book.imageURL}
-                  title={book.nombre}
-                  description={book.descripcion}
-                  bookId={book._id}
-                  number='1'
-                  buttonOne='Continuar Leyendo'
-                  buttonOneF={goToBook}
-                  buttonTwo='Volver a Empezar'
-                  avance='73%'
-                />
-              </ul>
-            </>
-          )
-        })}
-      </div>
-    </Segment>) : (
-      <NoBooks />)}
+      <CentralHeader header='Mis libros' subheader={`${books.length} ${books.length === 1 ? 'libro' : 'libros'}`} />
+      <ul className='book-list'>
+        {books.map((book, index) => (
+          <BookRow
+            key={book._id}
+            book={book}
+            number={index + 1}
+            actions={[
+              { label: 'Continuar leyendo', href: `/books/${book._id}`, primary: true },
+              { label: 'Volver a empezar', href: `/books/${book._id}?restart=1` }
+            ]}
+          />
+        ))}
+      </ul>
     </>
-  )
+  );
 }
 
 export const getServerSideProps = async (ctx) => {

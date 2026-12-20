@@ -1,25 +1,22 @@
-import { Grid, Header, Image } from 'semantic-ui-react';
 import Link from 'next/link';
+import BookCover from './BookCover';
 
-export default function BookGrid({ genre = 'Género', books }){
-  return(
-    <>
-      <Header as='h3'>{genre}</Header>
-      <Grid columns={5} divided>
-        {books?.map(book => {
-          return(
-            <Link key={book._id} href={`/books/show/${book._id}`}>
-              <Image
-              alt='imagen'
-              width={200}
-              height={345}
-              src={book.imageURL}
-              style={{ cursor: 'pointer' }}
-              />
-            </Link>
-          )
-        })}
-      </Grid>
-    </>
-  )
+// One genre of the catalog: a heading and a responsive grid of book cards.
+export default function BookGrid({ genre, books }) {
+  return (
+    <section className='genre'>
+      <h2>{genre}</h2>
+      <div className='book-grid'>
+        {books.map((book) => (
+          <Link key={book._id} href={`/books/show/${book._id}`} className='book-card'>
+            <BookCover book={book} />
+            <div className='book-card__title'>{book.nombre}</div>
+            {book.autores?.length > 0 && (
+              <div className='book-card__author'>{book.autores.map((a) => a.name).join(', ')}</div>
+            )}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
 }

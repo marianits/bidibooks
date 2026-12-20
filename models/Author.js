@@ -3,12 +3,12 @@ import { Schema, model, models } from 'mongoose';
 const authorSchema = new Schema({
   nombre: {
 		type: String,
-		required: true,
+		required: [true, 'El nombre es obligatorio'],
 		trim: true
 	},
 	apellidos: {
 		type: String,
-		required: true,
+		required: [true, 'Los apellidos son obligatorios'],
 		trim: true
 	},
 	biografia: {

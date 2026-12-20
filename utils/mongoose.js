@@ -1,25 +1,28 @@
-//Connection to the database
-import { connect, connection } from 'mongoose';
+import mongoose from 'mongoose';
 
-//To avoid reconnecting every time an api route is called:
-// we create this conn object, so in the dbConnect function we return if we already have a connection.
-const conn = {
-  isConnected: false
+// Keep Mongoose 6's behaviour explicitly (and silence its deprecation warning).
+mongoose.set('strictQuery', true);
+
+// Reuse one connection across API calls. The cache lives on `global` so that
+// hot reloading in development does not open a new connection on every edit.
+const cached = global.mongooseConnection || (global.mongooseConnection = { promise: null });
+
+export async function dbConnect() {
+  if (!process.env.MONGODB_URL) {
+    throw new Error('MONGODB_URL is not set. Copy .env.example to .env and fill it in.');
+  }
+  if (!cached.promise) {
+    cached.promise = mongoose.connect(process.env.MONGODB_URL).catch((error) => {
+      // Allow the next request to retry instead of caching the failure.
+      cached.promise = null;
+      throw error;
+    });
+  }
+  return cached.promise;
 }
 
-export async function dbConnect () {
-  if (conn.isConnected) return; 
-
-  const db = await connect(process.env.MONGODB_URL);
-  conn.isConnected = db.connections[0].readyState;
-
+// Converts Mongoose documents (ObjectIds, Dates) into plain JSON values that
+// getServerSideProps can return as props.
+export function toPlain(value) {
+  return JSON.parse(JSON.stringify(value));
 }
-
-//Connection events
-connection.on('connected', () => {
-  console.log('MongoDB is connected');
-});
-
-connection.on('error', (err) => {
-  console.log(err);
-});

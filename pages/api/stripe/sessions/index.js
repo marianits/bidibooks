@@ -1,37 +1,54 @@
-import Stripe from 'stripe'
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
-import axios from 'axios';
+import Stripe from 'stripe';
+import { requireAuth } from 'lib/auth';
+import { methodNotAllowed, sendError } from 'lib/api';
+import { getBook, getPurchase } from 'lib/data';
 
-const handler = async (req, res) => {
-  if (req.method === 'POST') {
-    try {
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
-      const { lineItems, book, userId } = req.body;
+const baseUrl = (req) => {
+  if (req.headers.origin) return req.headers.origin;
+  const protocol = req.headers['x-forwarded-proto'] || 'http';
+  return `${protocol}://${req.headers.host}`;
+};
 
-      if (!lineItems.length) {
-        return res.status(400).json({ error: 'Bad Request!' })
-      }
+// Starts a Stripe Checkout session for one book. The client only sends the
+// book id: the buyer comes from the session and the price from the database.
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return methodNotAllowed(res, ['POST']);
 
-      const session = await stripe.checkout.sessions.create({
-        line_items: lineItems,
-        mode: 'payment',
-        success_url: `${req.headers.origin}/checkout/success?bookId=${book._id}`,
-        cancel_url: req.headers.origin,
-      })
+  try {
+    const session = await requireAuth(req, res);
+    if (!session) return;
+    const { userId, email } = session.user;
 
-      await axios.post('http://localhost:3000/api/compras', { libroId: book._id, usuarioId: userId });
+    const book = await getBook(req.body?.bookId);
+    if (!book) return res.status(404).json({ error: 'Libro no encontrado' });
 
-      return res.status(201).json({ session })
-
-      // If using HTML forms you can redirect here
-      // return res.redirect(303, session.url)
-    } catch (e) {
-      return res.status(e.statusCode || 500).json({ message: e.message })
+    if (await getPurchase(userId, book._id)) {
+      return res.status(200).json({ url: `/books/${book._id}` });
     }
+
+    // Older books stored the Stripe price as default_price.
+    const price = book.stripeId || book.default_price;
+    if (!price) return res.status(409).json({ error: 'Este libro todavía no tiene precio' });
+
+    const base = baseUrl(req);
+    const checkout = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      line_items: [{ price, quantity: 1 }],
+      customer_email: email || undefined,
+      client_reference_id: userId,
+      metadata: { userId, bookId: book._id },
+      success_url: `${base}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${base}/books/show/${book._id}`,
+    });
+
+    return res.status(201).json({ url: checkout.url });
+  } catch (error) {
+    if (error?.type?.startsWith?.('Stripe')) {
+      console.error(error.message);
+      return res.status(502).json({ error: 'No se pudo iniciar el pago. Inténtalo de nuevo.' });
+    }
+    return sendError(res, error);
   }
-
-  res.setHeader('Allow', 'POST')
-  res.status(405).end('Method Not Allowed')
 }
-
-export default handler

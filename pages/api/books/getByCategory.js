@@ -1,16 +1,14 @@
-import { dbConnect } from 'utils/mongoose';
-import Book from 'models/Book';
-import Category from 'models/Category';
-
-dbConnect();
+import { getBooksByCategory } from 'lib/data';
 
 export default async function handler(req, res) {
-  const categorias = await Category.find();
-  let categorizedBooks = {}
-  for (const category of categorias){
-    const categoria = category.nombre
-    const books = await Book.find({ categorias: {  $in: [categoria] } });
-    categorizedBooks[categoria] = books;
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ error: 'Método no permitido' });
   }
-  res.status(200).json(categorizedBooks);
-};
+  try {
+    return res.status(200).json(await getBooksByCategory());
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: 'No se pudo cargar el catálogo' });
+  }
+}

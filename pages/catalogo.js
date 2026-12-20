@@ -1,86 +1,70 @@
-import { Container, Grid, Header, Segment } from 'semantic-ui-react';
+import { Button, Header, Icon, Segment } from 'semantic-ui-react';
 import BookGrid from 'components/BookGrid';
-import GiftItem from 'components/GiftItem';
-import Image from 'next/image';
+import BookCover from 'components/BookCover';
+import { getBooksByCategory } from 'lib/data';
+
+const FEATURES = [
+  { icon: 'search', title: 'Descubre', text: 'Explora el catálogo por géneros o busca por título y autor.' },
+  { icon: 'lock', title: 'Compra segura', text: 'El pago se hace con Stripe; nunca guardamos los datos de tu tarjeta.' },
+  { icon: 'tablet alternate', title: 'Lee al instante', text: 'Abre tus libros en el navegador y retoma la lectura donde la dejaste.' },
+];
 
 export default function Catalog({ books }) {
   const genres = Object.keys(books);
-  return(
+  // Up to three distinct books for the hero, newest first.
+  const featured = [...new Map(Object.values(books).flat().map((b) => [b._id, b])).values()].slice(0, 3);
+
+  return (
     <>
-      <Segment basic>
-        <div style={{justifyContent: 'space-between', alignItems: 'center', maxWidth: '1140px', paddingLeft: '20px', paddingRight: '20px', display: 'flex'}}>
-          <div style={{flex: '0 auto', order: '-1', alignSelf: 'center', position: 'relative'}}>
-            <Image src='https://assets-global.website-files.com/6066efceac899333ef24572a/60b52a8566ed2786159019c4_bookish_home_equipo_bookish.webp' alt='librosDes' width={450} height={450} />
-            <Image  style={{zIndex: '1', position: 'absolute', top: '-6%', right: '-8%'}} src='https://assets-global.website-files.com/6066efceac899333ef24572a/62823cba22c153199aff46eb_coma.svg' alt='comaM1' width={80} height={116} />
+      <section className='hero'>
+        <div>
+          <h1>Tu próxima gran lectura empieza aquí</h1>
+          <p>
+            BidiBooks es una librería digital: elige un libro, cómpralo en un par de clics
+            y empieza a leerlo en tu navegador, sin descargas ni aplicaciones. Tu progreso
+            se guarda solo, para que sigas leyendo desde cualquier dispositivo.
+          </p>
+          {genres.length > 0 && (
+            <Button as='a' href='#generos' size='large' className='btn-accent'>
+              Explorar géneros
+            </Button>
+          )}
+        </div>
+        {featured.length > 0 && (
+          <div className='hero__covers' aria-hidden='true' style={{ gridTemplateColumns: `repeat(${featured.length}, minmax(0, 160px))` }}>
+            {featured.map((book) => <BookCover key={book._id} book={book} />)}
           </div>
-          <div style={{flexDirection: 'column', flex: '0 auto', order: '0', alignSelf: 'center', alignItems: 'flex-end', width: '500px', marginLeft: '60px'}}>
-            <Header 
-              as='h3'
-              style={{ color: '#222', marginBottom: '20px', fontSize: '32px', fontWeight: '700', lineHeight: '1.1'}}
-            >
-              El camino hacia los buenos libros
+        )}
+      </section>
+
+      <div id='generos'>
+        {genres.length === 0 ? (
+          <Segment placeholder textAlign='center'>
+            <Header icon>
+              <Icon name='book' />
+              El catálogo todavía está vacío
+              <Header.Subheader>Vuelve pronto: estamos preparando los primeros libros.</Header.Subheader>
             </Header>
-            <p style={{ color: '#222', marginBottom: '10px', fontSize: '18px', fontWeight: '400', lineHeight: '1.3'}}>
-              Ser lectores nos enseña una manera privilegiada de estar en el mundo, una en que el refugio, el calor y la compañía están garantizados y siempre disponibles en forma de libro. Es una pasión que te cambia la vida, aunque cultivarla no siempre es sencillo. Con las decenas de miles de títulos que se publican y tanto ruido ahí fuera, no es fácil dar con los libros adecuados. Los que obran el milagro del cambio, los que recordaremos siempre. Los buenos de verdad.
-              Teníamos un plan: vivir siempre en contacto con esa clase de libros y con las personas que los aman. Fuera como fuera. El plan se convirtió en vocación y la vocación nos ha llevado a crear una familia extraordinaria. Hemos convertido la suerte de encontrar el libro perfecto en una costumbre, en un acontecimiento mensual que compartimos con miles de lectores. Porque el camino hacia los buenos libros debería ser libre y sin obstáculos.
-            </p>
-        </div>
-        </div>
-      </Segment>
-      <Container style={{ minHeight: '100vh' }} >
-        {
-          genres.map(genre => {
-            return(
-              <BookGrid key={genre} genre={genre} books={books[genre]} />
-            )
-          })
-        }
-      </Container>
-      <Segment textAlign='center' basic>
-        <Header as='h1'>La &nbsp;
-          <span style={{ 
-            backgroundImage: 'url(https://assets-global.website-files.com/6066efceac899333ef24572a/60828fc8a6a4e98117c1d3d5_underline2.svg)',
-            backgroundPosition: '50% 100%',
-            backgroundRepeat: 'no-repeat',
-            backgroundSize: 'auto'
-          }}
-          >
-            experiencia 
-          </span> 
-          &nbsp;de BidiBooks
-        </Header>
-        <Grid centered columns={3}>
-          <GiftItem 
-            url='https://assets-global.website-files.com/6066efceac899333ef24572a/60b11685859dcf247b2e38f0_1_colecciones.gif'
-            header='Descubre!'
-            description='Mas de 150 libros y 50 autores'
-            idescription='3 libros'
-          />
-          <GiftItem 
-            url='https://assets-global.website-files.com/6066efceac899333ef24572a/60b116856d8ef83ee273ed88_2A_un_libro_al_mes.gif'
-            header='Descubre!'
-            description='Mas de 150 libros y 50 autores'
-            idescription='3 libros'
-          />
-          <GiftItem 
-            url='https://assets-global.website-files.com/6066efceac899333ef24572a/60b116850a0c37419ce80b6f_3_lee_mas.gif'
-            header='Descubre!'
-            description='Mas de 150 libros y 50 autores'
-            idescription='lee mas'
-          />
-        </Grid>
-        <span style={{textAlign: 'center', fontSize: '16px', backgroundColor: '#dcf4ff'}}>Fácil, flexible y sin compromisos de permanencia</span>
-      </Segment>
+          </Segment>
+        ) : (
+          genres.map((genre) => <BookGrid key={genre} genre={genre} books={books[genre]} />)
+        )}
+      </div>
+
+      <section className='features'>
+        {FEATURES.map(({ icon, title, text }) => (
+          <div key={title}>
+            <Icon name={icon} size='big' style={{ color: 'var(--accent)' }} />
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        ))}
+      </section>
     </>
-  )
+  );
 }
 
-export const getServerSideProps = async (ctx) => {
-  const res = await fetch('http://localhost:3000/api/books/getByCategory');
-  const books = await res.json()
-  return {
-    props: {
-      books
-    }
-  }
+export const getServerSideProps = async () => {
+  const books = await getBooksByCategory();
+  return { props: { books } };
 };

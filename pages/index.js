@@ -1,18 +1,12 @@
-import { getSession } from "next-auth/react";
-import { useEffect } from "react";
+import { getSession } from 'lib/auth';
 
-export default function HomePage() {
-
-  useEffect(() => {
-    (async () => {
-      const session = await getSession();
-      console.log(session);
-    })()
-  }, [])
-
-  return (
-    <>
-      <h3>Bienvenido admin!</h3>
-    </>
-  )
+// The home page is the catalog; admins land on their book list.
+export default function Home() {
+  return null;
 }
+
+export const getServerSideProps = async ({ req, res }) => {
+  const session = await getSession(req, res);
+  const destination = session?.user?.role === 'admin' ? '/admin/books' : '/catalogo';
+  return { redirect: { destination, permanent: false } };
+};

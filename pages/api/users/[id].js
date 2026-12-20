@@ -1,40 +1,38 @@
 import { dbConnect } from 'utils/mongoose';
 import User from 'models/User';
+import { requireAuth } from 'lib/auth';
+import { methodNotAllowed, pick, sendError } from 'lib/api';
+import { isObjectId } from 'lib/data';
 
-dbConnect();
+// Admin-only user management. Passwords are not editable here: they must go
+// through User#save so that they get hashed.
+export default async function handler(req, res) {
+  const { id } = req.query;
+  if (!isObjectId(id)) return res.status(404).json({ error: 'Usuario no encontrado' });
 
-export default async function handler (req, res) {
-  const { method, body, query: { id }} = req;
-  switch (method) {
-    case 'GET':
-      try {
+  try {
+    if (!(await requireAuth(req, res, { admin: true }))) return;
+    await dbConnect();
+    switch (req.method) {
+      case 'GET': {
         const user = await User.findById(id);
-        if (!user) return res.status(404).json({ msg: 'User not found' });
-        return res.status(200).json(user)
-      } catch (error) {
-        return res.status(500).json({ msg: error.message })
+        if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+        return res.status(200).json(user);
       }
-    case 'PUT':
-      try {
-        const user = await User.findByIdAndUpdate(id, body, {
-          new: true
-        });
-        if(!user) return res.status(404).json({ msg: 'User not found' })
-        return res.status(200).json(user)
-      } catch (error) {
-        return res.status(500).json({ msg: error.message })
+      case 'PUT': {
+        const user = await User.findByIdAndUpdate(id, pick(req.body, ['username', 'email', 'role']), { new: true, runValidators: true });
+        if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+        return res.status(200).json(user);
       }
-    case 'DELETE':
-      try {
-        const deletedUser = await User.findByIdAndDelete(id);
-        if (!deletedUser) return res.status(404).json({ msg: 'User not found' });
-        return res.status(204).json();
-      } catch (error) {
-        return res.status(400).json({ msg: error.message })
+      case 'DELETE': {
+        const user = await User.findByIdAndDelete(id);
+        if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+        return res.status(204).end();
       }
-    default:
-      return res.status(400).json({ msg: 'This method is not supported' })
+      default:
+        return methodNotAllowed(res, ['GET', 'PUT', 'DELETE']);
+    }
+  } catch (error) {
+    return sendError(res, error);
   }
 }
-
-//1:03

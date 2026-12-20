@@ -3,7 +3,7 @@ import { Schema, model, models } from 'mongoose';
 const categorySchema = new Schema({
   nombre: {
     type: String,
-    required: true,
+    required: [true, 'El nombre es obligatorio'],
     trim: true
   },
   descripcion: {

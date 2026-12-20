@@ -1,40 +1,39 @@
 import { dbConnect } from 'utils/mongoose';
 import Category from 'models/Category';
+import { requireAuth } from 'lib/auth';
+import { methodNotAllowed, pick, sendError } from 'lib/api';
+import { isObjectId } from 'lib/data';
 
-dbConnect();
+const FIELDS = ['nombre', 'descripcion'];
 
 export default async function handler(req, res) {
+  const { id } = req.query;
+  if (!isObjectId(id)) return res.status(404).json({ error: 'Género no encontrado' });
 
-  const { method, body, query : { id } } = req
-
-  switch (method) {
-    case 'GET':
-      try {
-        const category = await Category.findById(id);
-        if (!category) return res.status(404).json({ msg: 'Categoria no encontrada'})
-        return res.status(200).json(category)
-      } catch (error) {
-        return res.status(400).json({ error: error.message })
+  try {
+    await dbConnect();
+    switch (req.method) {
+      case 'GET': {
+        const item = await Category.findById(id);
+        if (!item) return res.status(404).json({ error: 'Género no encontrado' });
+        return res.status(200).json(item);
       }
-    case 'PUT':
-      try {
-        const category = await Category.findByIdAndUpdate(id, body, {
-          new: true
-        })
-        if(!category) return res.status(404).json({ msg: 'Categoria no encontrada'})
-        return res.status(200).json(category)
-      } catch (error) {
-        return res.status(400).json({ error: error.message })
+      case 'PUT': {
+        if (!(await requireAuth(req, res, { admin: true }))) return;
+        const item = await Category.findByIdAndUpdate(id, pick(req.body, FIELDS), { new: true, runValidators: true });
+        if (!item) return res.status(404).json({ error: 'Género no encontrado' });
+        return res.status(200).json(item);
       }
-    case 'DELETE':
-      try {
-        const category = await Category.findByIdAndDelete(id)
-        if(!category) return res.status(404).json({ msg: 'Categoria no encontrada'})
-        return res.status(204).json()
-      } catch (error) {
-        return res.status(400).json({ error: error.message })
+      case 'DELETE': {
+        if (!(await requireAuth(req, res, { admin: true }))) return;
+        const item = await Category.findByIdAndDelete(id);
+        if (!item) return res.status(404).json({ error: 'Género no encontrado' });
+        return res.status(204).end();
       }
-    default:
-      return res.status(400).json({ msg: 'this method is not supported '})
+      default:
+        return methodNotAllowed(res, ['GET', 'PUT', 'DELETE']);
+    }
+  } catch (error) {
+    return sendError(res, error);
   }
-};
+}

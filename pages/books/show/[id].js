@@ -13,7 +13,7 @@ export default function BookInformation({ book, isLoggedIn, owned }) {
   const [error, setError] = useState('');
 
   const handlePayment = async () => {
-    if (!isLoggedIn) return signIn(undefined, { callbackUrl: window.location.href });
+    if (!isLoggedIn) return signIn(undefined, { callbackUrl: window.location.pathname });
     setError('');
     setLoading(true);
     try {

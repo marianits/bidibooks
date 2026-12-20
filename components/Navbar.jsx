@@ -1,80 +1,112 @@
 import { useEffect, useState } from 'react';
-import { Icon, Menu } from 'semantic-ui-react';
 import Image from 'next/image';
-import { useRouter } from "next/router";
-import { getSession } from "next-auth/react";
-import { AdminNavbar } from './AdminNavbar';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { signIn, signOut, useSession } from 'next-auth/react';
+import { Dropdown, Icon, Menu } from 'semantic-ui-react';
 
-export function Navbar(props) {
+const STORE_LINKS = [
+  { href: '/catalogo', label: 'Catálogo' },
+  { href: '/miLibreria', label: 'Mis libros', private: true },
+];
+
+const ADMIN_LINKS = [
+  { href: '/admin/books', label: 'Libros' },
+  { href: '/admin/generos', label: 'Géneros' },
+  { href: '/admin/autores', label: 'Autores' },
+  { href: '/catalogo', label: 'Ver tienda' },
+];
+
+function SearchForm() {
   const router = useRouter();
+  const [text, setText] = useState('');
 
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [activeItem, setActiveItem] = useState('explore');
-  const [searchSelector, setSearchSelector] = useState('');
-  const handleItemClick = async name => {
-    setActiveItem(name);
-    await router.push({ pathname: `/${name}` });
-  };
-  const handleSearchClick = async () => {
-    await router.push({
-      pathname: '/busquedas',
-      query: { selector: searchSelector },
-    });
-  };
-
+  // Keep the box in sync when arriving on a search result URL.
   useEffect(() => {
-    (async () => {
-      const session = await getSession();
-      session.user.role === 'admin' && setIsAdmin(true);
-    })()
-  }, [])
+    if (router.pathname === '/busquedas') setText(router.query.selector || '');
+  }, [router.pathname, router.query.selector]);
 
-  if (!isAdmin){
-    return (
-      <Menu inverted pointed secondary style={{backgroundColor: '#131313', borderRadius: 0}}>
-        <Menu.Item
-          name='EXPLORAR'
-          active={activeItem === 'explore'}
-          onClick={() => handleItemClick('explore')}
-          style={{fontFamily: 'Open Sans,sans-serif', color: '#FFFFFF !important'}}
-        />
-        <Menu.Item
-          name='COMO FUNCIONA'
-          active={activeItem === 'info'}
-          onClick={() => handleItemClick('info')}
-          style={{fontFamily: 'Open Sans,sans-serif', color: '#FFFFFF !important'}}
-        />
-        <Menu.Item
-          name='MIS LIBROS'
-          active={activeItem === 'miLibreria'}
-          onClick={() => handleItemClick('miLibreria')}
-          style={{fontFamily: 'Open Sans,sans-serif', color: '#FFFFFF !important'}}
-        />
-        <Menu.Item position='right'>
-            <div style={{position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', width: '100%'}}>
-              <input
-                type='text'
-                style={{borderRadius: '2rem', zIndex: '0', padding: '.5rem 1rem', fontSize: '14px', color:'#333', height: '44px', width: '200px'}}
-                placeholder='Título, autor...'
-                onChange={(e) => setSearchSelector(e.target.value)}
-              />
-              <div style={{position: 'relative', display: 'flex'}}>
-                <button
-                  style={{width: '34px', height: '34px', marginTop: '5px', marginLeft: '-42px', padding: '5px', borderRadius: '2rem', borderTopLeftRadius: '2rem', borderBottomLeftRadius: '2rem' , background: '#ff4e18', border: 0}}
-                  onClick={() => handleSearchClick()}
-                  >
-                  <Icon inverted name='search' onClick={() => handleSearchClick()}/>
-                </button>
-              </div>
-            </div>
-        </Menu.Item>
-        <Menu.Item position='right'>
-          <Image alt='logo' src='/../public/youth.png' width={25} height={25}/>
-        </Menu.Item>
-      </Menu>
-    );
-  }
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    router.push({ pathname: '/busquedas', query: { selector: text.trim() } });
+  };
+
   return (
-    <AdminNavbar />
-  )
+    <form className='nav-search' role='search' onSubmit={handleSubmit}>
+      <input
+        type='search'
+        aria-label='Buscar libros'
+        placeholder='Título o autor…'
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <button type='submit' aria-label='Buscar'>
+        <Icon name='search' fitted />
+      </button>
+    </form>
+  );
+}
+
+export function Navbar() {
+  const router = useRouter();
+  const { data: session, status } = useSession();
+  const user = session?.user;
+  const isAdmin = user?.role === 'admin';
+  const links = (isAdmin ? ADMIN_LINKS : STORE_LINKS).filter((link) => !link.private || user);
+
+  return (
+    <Menu inverted stackable className={isAdmin ? 'site-nav site-nav--admin' : 'site-nav'}>
+      <Link href={isAdmin ? '/admin/books' : '/catalogo'} legacyBehavior passHref>
+        <Menu.Item as='a' header className='site-nav__brand'>
+          <Image alt='' src='/libro.png' width={26} height={26} />
+          <span>BidiBooks{isAdmin && ' · Admin'}</span>
+        </Menu.Item>
+      </Link>
+
+      {links.map(({ href, label }) => (
+        <Link key={href} href={href} legacyBehavior passHref>
+          <Menu.Item as='a' active={router.pathname.startsWith(href)}>{label}</Menu.Item>
+        </Link>
+      ))}
+
+      <Menu.Menu position='right'>
+        {!isAdmin && (
+          <Menu.Item>
+            <SearchForm />
+          </Menu.Item>
+        )}
+
+        {status !== 'loading' && !user && (
+          <>
+            <Menu.Item as='a' onClick={() => signIn()}>Iniciar sesión</Menu.Item>
+            <Link href='/signup' legacyBehavior passHref>
+              <Menu.Item as='a' active={router.pathname === '/signup'}>Crear cuenta</Menu.Item>
+            </Link>
+          </>
+        )}
+
+        {user && (
+          <Dropdown
+            item
+            trigger={(
+              <span className='site-nav__user'>
+                <Image alt='' src='/youth.png' width={24} height={24} />
+                {user.name || user.email}
+              </span>
+            )}
+          >
+            <Dropdown.Menu>
+              {!isAdmin && (
+                <Link href='/miLibreria' legacyBehavior passHref>
+                  <Dropdown.Item as='a' icon='book' text='Mis libros' />
+                </Link>
+              )}
+              <Dropdown.Item icon='sign out' text='Cerrar sesión' onClick={() => signOut({ callbackUrl: '/catalogo' })} />
+            </Dropdown.Menu>
+          </Dropdown>
+        )}
+      </Menu.Menu>
+    </Menu>
+  );
 }

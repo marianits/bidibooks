@@ -8,31 +8,12 @@ import {
   Grid,
   Header,
   Form,
-  TextArea 
+  Message,
+  TextArea
 } from 'semantic-ui-react';
-import { getAuthors } from 'lib/data';
+import { getAuthors, getCategories } from 'lib/data';
 
-const categoriass = [
-  {
-    key: 'Drama',
-    text: 'Drama',
-    value: 'Drama',
-  }, {
-    key: 'Acción',
-    text: 'Acción',
-    value: 'Acción',
-  }, {
-    key: 'Fantasía',
-    text: 'Fantasía',
-    value: 'Fantasía',
-  }, {
-    key: 'Ciencia Ficción',
-    text: 'Ciencia Ficción',
-    value: 'Ciencia Ficción',
-  }
-]
-
-export default function NewBook({ autores }) {
+export default function NewBook({ autores, generos }) {
 
   const router = useRouter();
 
@@ -43,7 +24,7 @@ export default function NewBook({ autores }) {
   const [imageFile, setImageFile] = useState('');
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
-  const [precio, setPrecio] = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleFileChange = (e) => {
@@ -70,27 +51,34 @@ export default function NewBook({ autores }) {
   };
 
   const upload = async () => {
+    setError('');
+    if (!nombre.trim()) return setError('El título es obligatorio.');
+    if (!file) return setError('Selecciona el archivo ePub del libro.');
+
     const formData = new FormData();
     formData.append('autores', JSON.stringify(authors));
-    formData.append('categorias', categorias);
+    formData.append('categorias', JSON.stringify(categorias));
     formData.append('file', file);
-    formData.append('imageFile', imageFile);
+    if (imageFile) formData.append('imageFile', imageFile);
     formData.append('nombre', nombre);
     formData.append('descripcion', descripcion);
 
+    setLoading(true);
     try {
-      setLoading(true);
-      await fetch('/api/books', {
+      const res = await fetch('/api/books', {
         method: 'POST',
         body: formData
       });
-      setLoading(false);
+      if (!res.ok) {
+        const { error: message } = await res.json().catch(() => ({}));
+        throw new Error(message || 'No se pudo subir el libro.');
+      }
       await router.push({ pathname: '/admin/books' });
-
     } catch (err) {
-      console.error(err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
-    
   };
 
   return (
@@ -126,7 +114,7 @@ export default function NewBook({ autores }) {
           content='Detalles del libro'
         />
         <Divider />
-        <Form size='large' style={{padding: '0 20px'}} loading={loading}>
+        <Form size='large' style={{padding: '0 20px'}} loading={loading} error={Boolean(error)}>
 
           <Form.Field>
             <label>Nombre del libro</label>
@@ -150,7 +138,7 @@ export default function NewBook({ autores }) {
             <label>Géneros</label>
             <Dropdown
               fluid multiple selection
-              options={categoriass}
+              options={generos}
               placeholder='géneros'
               onChange={handleArrayChange}
             />
@@ -166,16 +154,7 @@ export default function NewBook({ autores }) {
             />
           </Form.Group>
 
-          <Form.Field inline>
-            <label>Precio</label>
-            <input
-              placeholder='Ingrese el precio del libro'
-              id='precio'
-              name="precio"
-              onChange={(e) => setPrecio(e.target.value)} 
-            />
-            <label style={{marginLeft:'1rem'}}>Bs.</label>
-          </Form.Field>
+          <p>Precio: <strong>75,99 Bs</strong> (igual para todos los libros por ahora)</p>
 
           <Divider />
           
@@ -185,11 +164,14 @@ export default function NewBook({ autores }) {
               type="file"
               id="file"
               name="file"
+              accept=".epub,application/epub+zip"
               onChange={handleFileChange}
             />
           </Form.Group>
 
           <Divider />
+
+          {error && <Message error content={error} />}
 
           <Button
             type='submit'
@@ -215,5 +197,6 @@ export const getServerSideProps = async () => {
       name: `${autor.nombre} ${autor.apellidos}`
     }
   }));
-  return { props: { autores } };
+  const generos = (await getCategories()).map(({ _id, nombre }) => ({ key: _id, text: nombre, value: nombre }));
+  return { props: { autores, generos } };
 };

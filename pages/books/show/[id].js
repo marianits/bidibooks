@@ -28,7 +28,7 @@ export default function BookInformation({ book, isLoggedIn, owned }) {
     <Grid stackable columns={2}>
       <Grid.Column width={4}>
         <BookCover book={book} className='book-cover--large' />
-        <div className='bookActions' style={{ margin: '1.6rem auto 2.4rem auto', display: 'flex', flexDirection: 'column', maxWidth: '250px' }}>
+        <div className='bookActions' style={{ margin: '1.5rem 0 2.5rem', display: 'flex', flexDirection: 'column', maxWidth: '260px' }}>
           {owned ? (
             <Link href={`/books/${book._id}`}>
               <Button color='orange' fluid style={{ borderRadius: '3rem' }}>Leer ahora</Button>

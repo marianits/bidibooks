@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Button, Table } from 'semantic-ui-react';
 import AdminList from 'components/admin/AdminList';
 import RowActions from 'components/admin/RowActions';
+import { bookGenres } from 'lib/genres';
 
 export default function Books() {
   const query = useQuery('books', () => Axios.get('/api/books').then((res) => res.data));
@@ -25,7 +26,7 @@ export default function Books() {
             <Link href={`/books/show/${book._id}`}>{book.nombre}</Link>
           </Table.Cell>
           <Table.Cell>{book.autores.map((a) => a.name).join(', ')}</Table.Cell>
-          <Table.Cell>{book.categorias.join(', ')}</Table.Cell>
+          <Table.Cell>{bookGenres(book).join(', ')}</Table.Cell>
           <Table.Cell>
             <Link href={`/books/${book._id}`}>Leer</Link>
           </Table.Cell>

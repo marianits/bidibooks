@@ -3,11 +3,15 @@ import Link from 'next/link';
 import { ReactReader } from 'react-reader';
 import { Button, Icon } from 'semantic-ui-react';
 
+// A complete CFI points inside a chapter, e.g. epubcfi(/6/14[ch1]!/4/2/1:0).
+// Anything else (old or corrupted data) would crash epub.js, so start at the beginning.
+const isValidCfi = (cfi) => typeof cfi === 'string' && /^epubcfi\(\/\d+\/\d+.*!.*\)$/.test(cfi);
+
 // ePub reader shared by the store and the admin preview.
 // `onLocationChange` receives the reader position (an epubcfi string), at
 // most once per second, so it can be saved without a request per page turn.
 export default function Reader({ title, url, initialLocation = null, onLocationChange, backHref = '/miLibreria' }) {
-  const [location, setLocation] = useState(initialLocation);
+  const [location, setLocation] = useState(isValidCfi(initialLocation) ? initialLocation : null);
   const [largeText, setLargeText] = useState(false);
   const rendition = useRef(null);
   const saveTimer = useRef(null);
